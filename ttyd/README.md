@@ -35,9 +35,11 @@ If you change the Dockerfile, Render must rebuild the image for package changes 
 
 ## Configuration
 
-- `TTYD_CREDENTIAL`: required HTTP Basic Authentication credentials in `username:password` format.
+- `TTYD_CREDENTIAL`: optional override for the HTTP Basic Authentication credentials in `username:password` format. The Dockerfile defaults to `admin:localdev` for local runs.
 - `PORT`: supplied by Render; defaults to `10000` for local Docker runs.
 - `-W`: enables a writable terminal so commands can be entered.
+
+> **Local-only warning:** the default `admin:localdev` credential is baked into the image in plain text. Do not publish or deploy this image without setting `TTYD_CREDENTIAL` to a strong secret.
 
 ## Important limitations
 
@@ -47,14 +49,31 @@ If you change the Dockerfile, Render must rebuild the image for package changes 
 
 ## Run locally
 
-From the repository root:
+With Docker Compose, from this directory:
+
+```bash
+docker compose up -d --build
+```
+
+Or from the repository root:
+
+```bash
+docker compose -f ttyd/docker-compose.yml up -d --build
+```
+
+Log in with `admin` / `localdev`. To reset the container filesystem (and remove installed packages), delete the image and rebuild:
+
+```bash
+docker compose down
+docker image rm sites-ttyd
+docker compose up -d --build
+```
+
+Without Compose, build and run the image directly:
 
 ```bash
 docker build -f ttyd/Dockerfile -t sites-ttyd .
-docker run --rm -p 10000:10000 \
-  -e TTYD_CREDENTIAL='admin:change-this-password' \
-  -e PORT=10000 \
-  sites-ttyd
+docker run --rm -p 10000:10000 -e PORT=10000 sites-ttyd
 ```
 
 Then open `http://localhost:10000`.

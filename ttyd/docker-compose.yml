@@ -1,0 +1,11 @@
+services:
+  ttyd:
+    build:
+      context: ..
+      dockerfile: ttyd/Dockerfile
+    image: sites-ttyd
+    ports:
+      - "10000:10000"
+    environment:
+      PORT: "10000"
+    restart: unless-stopped

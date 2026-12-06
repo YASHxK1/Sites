@@ -1,5 +1,20 @@
 FROM tsl0922/ttyd:latest
 
+# Local, disposable test image.
+#
+# Login is baked in on purpose so the container starts with a plain
+# `docker compose up` and can be reset by deleting the image:
+#
+#   docker compose down
+#   docker image rm sites-ttyd
+#   docker compose up -d --build
+#
+# Do not publish this image or deploy it anywhere public: the credential
+# below is stored in the image config in plain text.
+#
+# Login: admin / localdev
+# Override at runtime (optional): -e TTYD_CREDENTIAL='user:pass'
+
 # Install terminal utilities and create a real, unprivileged login user.
 USER root
 RUN apt-get update \
@@ -14,5 +29,5 @@ WORKDIR /home/terminal
 
 EXPOSE 10000
 
-# Render injects PORT. Require HTTP Basic Auth before starting the writable shell.
-CMD ["sh", "-c", "test -n \"$TTYD_CREDENTIAL\" || { echo 'ERROR: Set TTYD_CREDENTIAL (username:password) in Render environment variables.' >&2; exit 1; }; exec ttyd -i 0.0.0.0 -p \"${PORT:-10000}\" -c \"$TTYD_CREDENTIAL\" -W bash"]
+# Hardcoded local credential; TTYD_CREDENTIAL still wins if set.
+CMD ["sh", "-c", "exec ttyd -i 0.0.0.0 -p \"${PORT:-10000}\" -c \"${TTYD_CREDENTIAL:-admin:localdev}\" -W bash"]
