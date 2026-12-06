@@ -25,8 +25,11 @@ RUN apt-get update \
         ca-certificates \
         nodejs \
         npm \
+        sudo \
     && rm -rf /var/lib/apt/lists/* \
     && useradd --uid 10001 --create-home --shell /bin/bash terminal \
+    && echo 'terminal ALL=(ALL) NOPASSWD:ALL' > /etc/sudoers.d/terminal \
+    && chmod 0440 /etc/sudoers.d/terminal \
     && chown -R 10001:10001 /home/terminal
 
 USER terminal

@@ -30,8 +30,8 @@ This directory lives inside the larger `Sites` repository
 - HTTP Basic Auth is required before the shell is reachable.
 - Runs as unprivileged user `terminal` (UID/GID `10001`), home
   `/home/terminal`.
-- No `sudo`; installing packages inside the terminal is not supported and would
-  not survive a reset anyway.
+- Passwordless `sudo` is available for `terminal`, so packages can be installed
+  at runtime. Those changes are lost on reset.
 
 ## Login
 
@@ -97,7 +97,7 @@ See `RESTART.md` for the one-liner and recovery steps.
 - `tmux` 3.4
 - `curl` 8.5.0
 - `node` 18.19.1 / `npm` 9.2.0 (Ubuntu 24.04 packages)
-- No `sudo`; the session runs as the unprivileged `terminal` user.
+- `sudo` — passwordless (`NOPASSWD:ALL`) for the `terminal` user.
 
 ## Configuration
 
@@ -125,6 +125,8 @@ There are no volumes. The container filesystem is ephemeral:
   raw logs or screenshots publicly.
 - Compose currently publishes on all interfaces (`0.0.0.0:10000`). For stricter
   local-only access, change the mapping to `"127.0.0.1:10000:10000"`.
+- `sudo` is passwordless for `terminal`: anyone who can log in to the web
+  terminal has root inside the container.
 - `.env` is ignored and was never committed; keep it that way (never
   `git add -f` it).
 
