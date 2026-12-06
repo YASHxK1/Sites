@@ -17,8 +17,14 @@ FROM tsl0922/ttyd:latest
 
 # Install terminal utilities and create a real, unprivileged login user.
 USER root
+ENV DEBIAN_FRONTEND=noninteractive
 RUN apt-get update \
-    && apt-get install -y --no-install-recommends tmux \
+    && apt-get install -y --no-install-recommends \
+        tmux \
+        curl \
+        ca-certificates \
+        nodejs \
+        npm \
     && rm -rf /var/lib/apt/lists/* \
     && useradd --uid 10001 --create-home --shell /bin/bash terminal \
     && chown -R 10001:10001 /home/terminal
